@@ -1,11 +1,11 @@
 **[[Home]]**
 
-**快速开始**
+**入门**
 
 * [[下载]]
-* [[Requirements]]
-* [[Quick Start]]
-* [[Tutorial]]
+* [[要求]]
+* [[快速开始]]
+* [[教程]]
 
 **User Guide**
 
