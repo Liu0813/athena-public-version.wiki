@@ -1,8 +1,8 @@
-**[[Home]]**
+**[[主页]]**
 
-**Getting Started**
+**快速开始**
 
-* [[Download]]
+* [[下载]]
 * [[Requirements]]
 * [[Quick Start]]
 * [[Tutorial]]
