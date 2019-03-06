@@ -63,25 +63,31 @@ zone-cycles/cpu_second = 5.63963187500000e+05
 4\.1\. 使用VisIt打开文件
 
 VisIt运行时会打开两个窗口，一个用于控制，另一个用于输出。首先，单击控制窗口中的“打开”按钮。（下面的图像是在Windows 10上拍摄的，但VisIt也可以在Linux和Mac上运行，并提供相同的用户界面。）
+
 ![VisIt打开按钮](images/otvis0.png)
 
 VisIt根据文件名自动按不同步骤对文件进行分组。选择“OrszagTang.block0.out2.*.vtk数据库”，然后单击“确定”。
+
 ![VisIt文件打开窗口](images/otvis1.png)
 
 4\.2\. 生成伪彩色图
 在VisIt中，您可以使用`Pseudocolor Plot`绘制典型的颜色图。选择“Add→Pseudocolor→rho”绘制气体密度。
+
 ![VisIt添加伪彩色图](images/otvis2.png)
 
 然后点击控制窗口上的“绘图”按钮。第一步的结果（即初始条件）显示在可视化窗口上，但它只是全蓝色的。使用时间滑块或下面的按钮查看时间演变过程。
+
 ![Orszag-Tang结果1](images/otvis3.png)
 
 4\.3\. 操作绘图
 您可以使用VisIt以交互方式操作绘图。
+
 ![VisIt按钮](images/otvis4.png)
 
 单击齿轮按钮并在窗口上拖动可以移动（或以3D方式旋转）绘图。您可以使用放大镜按钮放大感兴趣的区域，也可以使用鼠标滚轮（或在平板电脑上捏）。图线图标（线输出模式）使您可以沿着绘制的线显示一维轮廓。
 
 要更改变量，请单击控制窗口上的“Variables”按钮，或右键单击“Pseudocolor”图标并从“Variables”中选择。例如，选择“Press”以绘制气体压力。
+
 ![VisIt变量](images/otvis5.png)
 
 您可以通过双击“Pseudocolor”图标来更改颜色范围和颜色映射等绘图属性。下面的示例是使用“黑色-橙色-白色”颜色映射制作的从0.06到0.6固定范围的对数图。不要忘记在进行更改后按“应用”按钮。
