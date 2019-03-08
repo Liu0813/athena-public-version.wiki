@@ -89,3 +89,106 @@ file_type  = hdf5       # HDF5 data dump
 variable   = prim       # variables to be output
 dt         = 0.1        # time increment between outputs
 ```
+
+3\. 使用MPI运行代码
+
+如何启动MPI程序取决于系统，因此请参阅系统的文档。在计算机集群和超级计算机上，通常使用诸如PBS和Slurm之类的作业调度软件，且需要一个作业脚本来提交作业。请注意，我们没有足够的人力为特定机器上的问题提供支持。要启动MPI程序，通常使用`mpiexec`命令。根据系统的不同，它可能是`mpirun`，`aprun`等。为了使用8个核启动并行仿真，请使用
+```shell
+> mpiexec -n 8 ~/athena/bin/athena -i athinput.blast > log
+```
+
+标准输出被重定向到名为“log”的文件。
+
+4\. 链接VTK文件（用于VTK输出）
+
+指定VTK输出时，每次输出都会为各个MeshBlock创建文件。为方便起见，`vis/vtk`目录中提供了`join_vtk++`程序。该程序将VTK文件组合成一个大的VTK文件。你可以按如下方式编译它
+```shell
+> gcc -o join_vtk++ join_vtk++.cpp -lm
+```
+
+按如下方式使用它
+```shell
+> join_vtk++ -o Blast.00000.vtk Blast.block0.out1.00000.vtk Blast.block1.out1.00000.vtk ...
+```
+
+5\. 可视化在最后一节进行说明
+
+### OpenMP并行化
+
+OpenMP是基于指令的并行化，它可以在计算节点内并行化。许多编译器都支持它，无需另外安装软件。让我们像上一节一样模拟三维MHD爆炸波。
+
+1\. 使用`-omp`选项配置与编译代码
+```shell
+> cd ~/athena
+> python configure.py --prob blast -b --flux hlld -omp
+Your Athena++ distribution has now been configured with the following options:
+  Problem generator:       blast
+  Coordinate system:       cartesian
+  Equation of state:       adiabatic
+  Riemann solver:          hlld
+  Reconstruction method:   plm
+  Hydro integrator:        vl2
+  Magnetic fields:         ON
+  Special relativity:      OFF
+  General relativity:      OFF
+  Frame transformations:   OFF
+  Viscosity:               OFF
+  Compiler and flags:      g++  -O3 -fopenmp
+  Debug flags:             OFF
+  Linker flags:
+  MPI parallelism:         OFF
+  OpenMP parallelism:      ON
+  HDF5 Output:             OFF
+```
+
+2\. 移动到工作目录并复制示例输入文件
+```shell
+> cd ~/work
+> cp ~/athena/inputs/mhd/athinput.blast .
+```
+
+3\. 编辑输入文件来设置域分割和每个进程的OpenMP线程数
+
+我们对采用与MPI案例相同的域分解方式进行OpenMP并行化。您必须将计算域分解成名为MeshBlocks的较小单元。
+```xml
+<mesh>
+nx1        = 64         # Number of zones in X1-direction
+...
+nx2        = 64         # Number of zones in X2-direction
+...
+nx3        = 64         # Number of zones in X3-direction
+...
+num_threads = 4         # Number of OpenMP threads per process
+
+<meshblock>
+nx1        = 64         # Number of zones in X1-direction per MeshBlock
+nx2        = 32         # Number of zones in X2-direction per MeshBlock
+nx3        = 32         # Number of zones in X3-direction per MeshBlock
+```
+
+在此示例中，根网格大小为64<sup>3<\sup>，可以创建4个包含64x32x32单元的MeshBlock。另外，此示例还需要指定启动4个线程。请注意，MeshBlock的数量必须大于或等于线程数。OpenMP并行化的最佳线程数取决于系统和问题的规模。请注意，此输入文件中的问题规模相对较小。
+
+4\. 实际运行仿真
+```shell
+> ~/athena/bin/athena -i athinput.blast
+```
+
+5\. 可视化结果
+
+本次运行中，代码为每个MeshBlock的每个输出时间步创建一个VTK文件。您可以使用HDF5输出将数据组合到单个文件中。3D数据的可视化与MPI案例相同，在本页末尾进行了说明。
+
+6\. 改变线程数比较性能
+
+在模拟结束时，代码将显示运行的时间和性能。
+```shell
+cpu time used  = 2.86014892578125e+02
+zone-cycles/cpu_second = 2.97875406250000e+05
+
+omp wtime used = 7.46549757500034e+01
+zone-cycles/omp_wsecond = 1.14120725000000e+06
+```
+
+“omp wtime”是实际的挂钟时间，“cpu time”时间是总CPU时间。 因此，二者之比是OpenMP并行化实现的加速。您需要比较这些数字并进行调整以获得最佳结果。再次强调，每个进程应该使用多少个线程（MPI rank）取决于系统。我们稍后会再次讨论这个问题。
+
+### 混合仿真（高级用户）
+
