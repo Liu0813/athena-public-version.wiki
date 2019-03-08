@@ -1,6 +1,6 @@
 ### 使用Athena++并行仿真
 
-现在让我们进行更实际的模拟。为了运行更大规模的仿真，需要并行化。Athena++提供两种方式并行化：基于OpenMP的共享内存并行化和基于MPI的分布式内存并行化。也可以结合二者实现混合并行化。在本章中，您将学习如何运行并行仿真。我们没有介绍如何为并行仿真配置环境；请咨询您的系统管理员。
+现在让我们进行更实际的模拟。为了运行更大规模的仿真，需要并行化技术。Athena++提供两种方式并行化：基于OpenMP的共享内存并行化和基于MPI的分布式内存并行化。也可以结合二者实现混合并行化。在本章中，您将学习如何运行并行仿真。我们没有介绍如何为并行仿真配置环境；请咨询您的系统管理员。
 
 ### MPI并行化
 
@@ -191,4 +191,73 @@ zone-cycles/omp_wsecond = 1.14120725000000e+06
 “omp wtime”是实际的挂钟时间，“cpu time”时间是总CPU时间。 因此，二者之比是OpenMP并行化实现的加速。您需要比较这些数字并进行调整以获得最佳结果。再次强调，每个进程应该使用多少个线程（MPI rank）取决于系统。我们稍后会再次讨论这个问题。
 
 ### 混合仿真（高级用户）
+
+OpenMP和MPI是不同的并行化方式，但在Athena++中，我们可以同时使用两种同样基于MeshBlocks并行化方法。与常用的基于循环的多线程相比，这种粗粒度多线程需要更少的同步，因此可以提供更好的性能。
+
+您可以混合使用OpenMP和MPI。但是，实现性能最大化并非易事。在典型的英特尔处理器（例如2.5GHz Haswell Xeon）上进行MHD模拟，通常每个物理核心应至少有32<sup>3</sup>个单元，最好是64<sup>3</sup>个单元。然后，您可以为每个进程启动2个或4个（甚至可能是8个）线程。每个节点的线程总数应与每个节点的物理核心数相匹配（即，不计入超线程中使用的“虚拟/逻辑核”）。例如，如果每个节点有24个物理核心，则每个节点可以运行24个进程（平面MPI），2个线程×12个进程，4个线程×6个进程，甚至24个线程×1个进程（不推荐）。最佳平衡取决于问题和系统。为简单起见，我们建议从平面MPI并行化开始（即仅使用MPI，不使用OpenMI）。
+
+请注意，如果您使用的是Intel Xeon Phi（Knights Landing）或IBM BlueGene/Q，其CPU设计与Intel Xeon不同。因此，您可以且应当为在每个物理核心上使用4（或2）个线程（或MPI进程）。
+
+例如，假设您要在每个节点具有16个核心的集群上运行仿真，并且您希望使用16个节点（256个核心），每个节点使用4个线程×4个进程（总共64个进程），则可以按如下方式完成：
+
+1\. 同时使用`-omp`和`-mpi`配置和编译代码
+```shell
+> cd ~/athena
+> python configure.py --prob blast -b --flux hlld -omp -mpi -hdf5
+> make clean
+> make
+```
+
+在大型仿真中高度推荐使用HDF5输出。
+
+2\. 编辑输入文件
+```xml
+<mesh>
+nx1        = 256        # Number of zones in X1-direction
+nx2        = 256        # Number of zones in X2-direction
+nx3        = 256        # Number of zones in X3-direction
+...
+num_threads = 4         # Number of OpenMP threads per process
+
+<meshblock>
+nx1        = 64         # Number of zones per MeshBlock in X1-direction
+nx2        = 32         # Number of zones per MeshBlock in X2-direction
+nx3        = 32         # Number of zones per MeshBlock in X3-direction
+```
+
+这将产生总共包含4×8×8=256个MeshBlock的网格。每个进程将拥有4个MeshBlock，每个线程处理一个MeshBlock。
+
+3\. 运行程序
+
+您需要告诉系统如何将进程映射到计算节点。这应该在您的系统文档中有所解释。对于OpenMPI，可以使用`-map-by ppr：4：node`实现（如果有两个套接字，则应该是ppr：2：socket）：
+```shell
+> mpiexec -n 64 --map-by ppr:4:node ~/athena/bin/athena -i athinput.blast > log
+```
+
+### 三维MHD数据的可视化
+
+三维数据的可视化稍微复杂一些。 这里我们仍然以VisIt为例。
+
+1\. 加载数据
+
+如果您使用的是VTK格式，请打开`*.vtk`数据库。如果您使用的是HDF5格式，请打开`*.athdf.xdmf`文件，而不是`*.athdf`文件。VisIt不知道如何直接读取Athena++的HDF5格式，XDMF文件用作接口。
+
+2\. 加载表达式文件（仅针对HDF5）
+
+HDF5格式将所有数据存储为标量变量。使用VisIt的表达式，我们可以构造有用的变量。在控制窗口的菜单上，单击“Controls→Expressions”。然后单击“Load”按钮并打开`athena/vis/visit/athdf_MHD_primitive.xml`，关闭窗口。
+
+3\. 添加伪彩色图和切片操作控件
+
+我们首先查看气体压力分布。单击“Add→Pseudocolor→gas_pressure”，然后点击“Draw”。您只能看到一个蓝色框，这是因为只显示了计算域的表面。要看到内部，有许多不同的方式。您可以添加操作控件来调整图形。单击“Operators→Slicing→ThreeSlice”，然后点击“Draw”，则可以展示出在X，Y和Z平面上的切片伪彩色图。您可以在可视化窗口上拖动来旋转绘图。使用时间滑块查看时间演变。下面是`t=0.6`的压力解使用默认的“hot”颜色表以对数标度显示在128×128×128单元网格上的显示效果。
+
+![爆炸波可视化](images/blastvis0.png)
+
+要更改操作控件的参数，请单击“Pseudocolor”图标旁边的三角形展开操作控件列表。然后双击“ThreeSlice”操作控件更改参数。您可以通过单击“X”图标来删除操作控件。当有多个操作控件时，您可以通过单击右侧的三角形来更改顺序。
+
+![VisIt展开绘图图标](images/blastvis1.png)
+
+4\. 速度向量
+
+您可以使用VisIt覆盖许多绘图。 使用此功能，让我们添加速度矢量以查看流量。 默认情况下，VisIt将运算符应用于所有图; 这在某些情况下很方便，但现在通过取消选中“将运算符应用于所有绘图”来禁用此功能。 然后添加“添加→矢量→gas_velocity”。
+
 
