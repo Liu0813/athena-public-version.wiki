@@ -258,6 +258,43 @@ HDF5格式将所有数据存储为标量变量。使用VisIt的表达式，我�
 
 4\. 速度向量
 
-您可以使用VisIt覆盖许多绘图。 使用此功能，让我们添加速度矢量以查看流量。 默认情况下，VisIt将运算符应用于所有图; 这在某些情况下很方便，但现在通过取消选中“将运算符应用于所有绘图”来禁用此功能。 然后添加“添加→矢量→gas_velocity”。
+您可以使用VisIt叠加多层绘图。基于此功能，我们添加速度矢量来查看流动。默认情况下，VisIt将操作控件应用于所有图，这在某些情况下很方便，但现在通过取消选中“Apply operators to all plots”来禁用此功能。 然后添加“Add → Vectors → gas_velocity”。
 
+![VisIt操作控件](images/blastvis2.png)
+
+接下来双击“Vector”图标打开窗口以设置属性。增加向量数量，并通过更改“Glyphs”选项卡中的比例来调整字形大小。而且矢量原点应该设置为中间。
+
+![VisIt矢量属性](images/blastvis3.png)
+
+然后返回到控制窗口单击“Draw”，调整参数得到漂亮的图表。
+
+![爆炸波矢量](images/blastvis4.png)
+
+5\. 磁场线
+
+另一个重要的分析工具是可视化磁场线。流线图用于此目的，但在VisIt中创建此类图的精确步骤取决于您使用的版本。注意，必须加载上面提到的`athdf_MHD_primitive.xml`表达式才能使“bfield”变量和“IntegralCurve”操作控件选项可用。
+
+对于VisIt版本2.11.0（2016年8月）及更高版本，可以使用应用于Pseudocolor图的IntegralCurve操作控件绘制磁场线。单击“Add”，然后单击“operators”，“IntegralCurve”，“bfield”添加绘图。打开操作控件列表，然后双击IntegralCurve图标来修改参数。通过矢量场从起始点进行线积分来计算场线。所以首先我们需要指定起点。例如，将源类型设置为“Plane”，然后将“Normal”设置为“1 0 0”（调整这些参数来调整绘图）。然后将X和Y的“Samples”都增加到10.这意味着它将绘制10x10=100条场线。然后将X和Y“Distance”设置为2.0来覆盖整个计算域。最后，将“Integration direction”（从起点开始积分的方向）更改为“Both”。
+
+对于2.11.0之前的VisIt版本，选择“Add → Streamline → bfield”并双击“Streamline”图标。许多设置需要调整。首先，在“Streamlines”选项卡中指定源（一组积分起点）。选择源类型“Plane”，并将“Normal”设置为“1 0 0”。此设置仅适用于此问题，需要针对不同的问题进行更改。然后将X和Y中的采样数增加到10。将X和Y中的距离设置为2.0来覆盖整个域。同时将积分方向更改为“Both”。
+
+下面的菜单截图来自2.11.0之前的VisIt版本。有关VisIt 2.12.1的类似屏幕截图，请参阅[该教程的2018年2月版](http://astro-osaka.jp/tomida/athena_eng/3dmhd.html)。
+
+![流线属性1](images/blastvis5.png)
+
+注意：将VisIt中的流线积分器应用于具有多个MeshBlock的Athena++输出时，可能会发生已知错误。如果积分器的源位于MeshBlock边界（此处`x=0.0`），则积分步可能会“陷入两个MeshBlock之间的间隙”。在这种情况下，产生的流线可能不会从源的某一方向或两个方向延伸。有两种可能的解决方法。首先，您可以稍微扰动源点，例如在此示例中为`x=0.00001`，以便积分器“跳过”MeshBlock边界间隙。或者，通过设置`output1/ghost_zones=1`将MeshBlock的重影区域的数据添加到输出文件来“填补空白”。
+
+其次，转到“Appearance”选项卡。 将“Data Value”更改为“Speed”来显示幅值，或将其设置为“Solid”来使用单一颜色。您可以选择自己喜欢的颜色表。最后，取消选中“Show seeds”框。不要忘记单击“Apply”按钮。
+
+![流线属性2](images/blastvis6.png)
+
+返回到控制窗口单击Draw”。
+
+![爆炸波磁场](images/blastvis7.png)
+
+解释流线的时间演变需要谨慎。这些流线的运动不会沿着实际磁场线进行时间演变，因为源位置是固定的。换句话说，它显示了各时间步对应于不同场线的流线。
+
+---
+
+[[继续教程柱坐标与球坐标|柱坐标与球坐标]]
 
