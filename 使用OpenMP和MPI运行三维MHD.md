@@ -166,7 +166,7 @@ nx2        = 32         # Number of zones in X2-direction per MeshBlock
 nx3        = 32         # Number of zones in X3-direction per MeshBlock
 ```
 
-在此示例中，根网格大小为64<sup>3<\sup>，可以创建4个包含64x32x32单元的MeshBlock。另外，此示例还需要指定启动4个线程。请注意，MeshBlock的数量必须大于或等于线程数。OpenMP并行化的最佳线程数取决于系统和问题的规模。请注意，此输入文件中的问题规模相对较小。
+在此示例中，根网格大小为64<sup>3</sup>，可以创建4个包含64x32x32单元的MeshBlock。另外，此示例还需要指定启动4个线程。请注意，MeshBlock的数量必须大于或等于线程数。OpenMP并行化的最佳线程数取决于系统和问题的规模。请注意，此输入文件中的问题规模相对较小。
 
 4\. 实际运行仿真
 ```shell
