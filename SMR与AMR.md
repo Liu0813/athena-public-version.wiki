@@ -91,7 +91,7 @@ Use 'python ../vis/python/plot_mesh.py' or gnuplot to visualize the mesh structu
 
 ![IndexSelect1](images/indexselect1.png)
 
-您可以通过设置`Incr I=nx1`，J=nx2，K=nx3`来提取MeshBlocks的边框（曲面）。
+您可以通过设置`Incr I=nx1，J=nx2，K=nx3`来提取MeshBlocks的边框（曲面）。
 
 ![IndexSelect2](images/indexselect2.png)
 
