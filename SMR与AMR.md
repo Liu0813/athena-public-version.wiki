@@ -192,7 +192,7 @@ More computing power than you expected may be required.
 
 在模拟运行时，AMR将根据提供的细化条件创建并销毁更精细的MeshBlock。
 
-可视化可以使用VisIt以与SMR案例相同的方式来完成。但是，由于VisIt使用[XDMF](http://www.xdmf.org/index.php/Main_Page)阅读器/插件，当您使用时间栏查找时，可能会遇到一些麻烦。当MeshBlocks的数量在时间步长之间增加时，VisIt只会显示与前一时间步骤一样多的MeshBlocks。在这种情况下，只需单击“重新打开”按钮即可重新加载XDMF文件。 当MeshBlocks数量减少时，VisIt会崩溃但不会出现恐慌。 再次单击“ReOpen”按钮，然后单击“Draw”按钮来恢复绘制失败图。我们正在寻找更好的可视化方法。
+可视化可以使用VisIt以与SMR案例相同的方式来完成。但是，由于VisIt使用[XDMF](http://www.xdmf.org/index.php/Main_Page)阅读器/插件，当您使用时间栏查找时，可能会遇到一些麻烦。当MeshBlocks的数量在时间步长之间增加时，VisIt只会显示与前一时间步骤一样多的MeshBlocks。在这种情况下，只需单击“重新打开”按钮即可重新加载XDMF文件。 当MeshBlocks数量减少时，VisIt会崩溃但不要恐慌，再次单击“ReOpen”按钮，然后单击“Draw”按钮来恢复绘制失败图。我们正在寻找更好的可视化方法。
 
 下面，使用默认的“hot”颜色表以对数刻度显示`t=0.5`时的压力解。三维MHD冲击波在包含8x8x8个MeshBlocks的64x64x64基本网格上求解。
 
